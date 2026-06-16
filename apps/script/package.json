@@ -1,0 +1,27 @@
+{
+  "name": "script",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "parse-mock": "tsx src/parse-mock.ts"
+  },
+  "dependencies": {
+    "@unika/db": "workspace:*",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.5.0",
+    "imap-simple": "^5.1.0",
+    "mailparser": "^3.7.3",
+    "quoted-printable": "^1.0.1"
+  },
+  "devDependencies": {
+    "@types/imap-simple": "^4.2.3",
+    "@types/mailparser": "^3.4.6",
+    "@types/node": "^22.15.29",
+    "@types/quoted-printable": "^1.0.2",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  }
+}

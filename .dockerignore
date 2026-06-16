@@ -1,0 +1,12 @@
+node_modules
+.next
+dist
+build
+.git
+.gitignore
+.DS_Store
+*.log
+.pnpm-store
+apps/web/.env*
+apps/script/.env*
+packages/db/.env*

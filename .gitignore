@@ -1,0 +1,13 @@
+node_modules/
+.next/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+apps/web/.env*
+apps/script/.env*
+packages/db/.env*
+!.env.example

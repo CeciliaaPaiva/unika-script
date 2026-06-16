@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: unika-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: unika
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d unika"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Runs once: applies migrations and seeds initial data, then exits.
+  # web and script only start after this completes successfully.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: builder
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/unika
+    # Use hoisted binaries directly — pnpm --filter hits symlink resolution issues
+    # db push creates tables from schema (no migration files needed for first run)
+    command: >
+      sh -c "node_modules/.bin/prisma db push --schema=packages/db/prisma/schema.prisma &&
+             node_modules/.bin/tsx packages/db/src/seed.ts"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: unika-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/unika
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-unika2025}
+      NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  script:
+    build:
+      context: .
+      dockerfile: apps/script/Dockerfile
+    container_name: unika-script-runner
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/unika
+      IMAP_HOST: ${IMAP_HOST:-imap.gmail.com}
+      IMAP_PORT: ${IMAP_PORT:-993}
+      IMAP_USER: ${IMAP_USER:-}
+      IMAP_PASS: ${IMAP_PASS:-}
+      IMAP_TLS: ${IMAP_TLS:-true}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:
